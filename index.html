@@ -223,9 +223,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
   readColor(); build(); requestAnimationFrame(frame);
 
-  // Sign-up. Paste the form URL from your email tool (Kit, Buttondown, Mailchimp, Formspree...)
-  // into SIGNUP_URL. While it is empty the form only shows the thank-you and stores nothing.
-  var SIGNUP_URL = "";
+  // Sign-up goes to Kit (kit.com). Put the Kit form number in KIT_FORM_ID.
+  // While it is empty the form only shows the thank-you and stores nothing.
+  var KIT_FORM_ID = "";
   var form = document.getElementById("subscribe");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -234,8 +234,10 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
       err.textContent = "Enter an email address like name@example.com.";
       err.hidden = false; input.focus(); return;
     }
-    if (SIGNUP_URL) {
-      fetch(SIGNUP_URL, { method: "POST", body: new FormData(form), mode: "no-cors" }).catch(function () {});
+    if (KIT_FORM_ID) {
+      var data = new FormData();
+      data.append("email_address", input.value.trim());
+      fetch("https://app.kit.com/forms/" + KIT_FORM_ID + "/subscriptions", { method: "POST", body: data, mode: "no-cors" }).catch(function () {});
     }
     var b = document.getElementById("go").getBoundingClientRect();
     waves.push({ x: b.left + b.width / 2, y: b.top + b.height / 2, t: performance.now() / 1000 });
