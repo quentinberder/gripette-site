@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gripette · the open-toe studio shoe</title>
+<meta name="description" content="Gripette is an open-toe studio shoe for barre and pilates with a full-grip sole. Toes free. Everything else held. Subscribe for try-on dates and launch news in London.">
+<meta property="og:title" content="Gripette">
+<meta property="og:description" content="Toes free. Everything else held. The open-toe studio shoe for barre and pilates, coming to London in 2027.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5F1EA'/%3E%3Cpath d='M5 22 Q16 6 27 22' fill='none' stroke='%23A0442F' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one screen. A field of silicone grip dots (the sole's tread) fills the page and
+   "grips" toward the pointer; the wordmark sits on it with the curved toe line drawn underneath. */
+:root {
+  --chalk: #F5F1EA;
+  --ink: #2E2433;
+  --ink-soft: #5E5263;
+  --clay: #A0442F;
+  --on-clay: #FFFFFF;
+  --field: #F5F1EA;      /* input ground */
+  --dot: 160, 68, 47;    /* clay as rgb for the canvas */
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chalk: #221B26; --ink: #F2ECE3; --ink-soft: #BDB2B8; --clay: #D9785F; --on-clay: #1E171F;
+    --field: #2A222E; --dot: 217, 120, 95; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --chalk: #221B26; --ink: #F2ECE3; --ink-soft: #BDB2B8; --clay: #D9785F; --on-clay: #1E171F;
+  --field: #2A222E; --dot: 217, 120, 95; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--chalk); color: var(--ink);
+  font-family: var(--font-text); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+#grip { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.stage {
+  position: relative; z-index: 1; min-height: 100%;
+  display: grid; grid-template-rows: auto 1fr auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.top, .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px; }
+.center { display: grid; place-items: center; padding-block: 24px 40px; }
+.card {
+  width: min(100%, 640px); text-align: center; display: grid; gap: 22px; justify-items: center;
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 5vw, 48px);
+  position: relative; isolation: isolate;
+}
+/* Soft panel: solid in the middle, fading to nothing at the edges */
+.card::before {
+  content: ""; position: absolute; inset: -48px; z-index: -1;
+  background: color-mix(in srgb, var(--chalk) 60%, transparent);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+h1 {
+  margin: 0; font-family: var(--font-display); font-weight: 340; line-height: .95;
+  font-size: clamp(3.4rem, 1.5rem + 9vw, 7.5rem); letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 144;
+}
+h1 .ette { font-style: italic; font-weight: 300; color: var(--clay); }
+.toe { width: min(78%, 360px); height: 28px; margin-top: -10px; overflow: visible; }
+.toe path { stroke: var(--clay); }
+.tag { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 1rem + 1.2vw, 1.75rem); line-height: 1.2; text-wrap: balance; }
+.sub { margin: 0; color: var(--ink-soft); max-width: 30rem; text-wrap: pretty; }
+
+form { width: 100%; max-width: 30rem; display: grid; gap: 10px; }
+.row {
+  display: flex; gap: 6px; padding: 6px; border-radius: 999px;
+  background: var(--field); border: 1.5px solid var(--ink);
+  transition: box-shadow .2s ease;
+}
+.row:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 30%, transparent); }
+.row input {
+  flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; padding: 10px 16px; outline: none;
+}
+.row input::placeholder { color: var(--ink-soft); opacity: .8; }
+button {
+  font: 600 15px/1 var(--font-text); color: var(--on-clay); background: var(--clay);
+  border: 0; border-radius: 999px; padding: 14px 22px; cursor: pointer; white-space: nowrap;
+  transition: transform .15s ease, filter .15s ease;
+}
+button:hover { filter: brightness(1.07); }
+button:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.fine { font-size: 13px; color: var(--ink-soft); margin: 0; }
+.error { font-size: 13px; color: var(--clay); font-weight: 600; margin: 0; }
+.done { display: grid; gap: 6px; justify-items: center; }
+.done strong { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; }
+.done span { color: var(--ink-soft); font-size: 15px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .toe path { stroke-dasharray: 400; animation: draw 1.6s .3s cubic-bezier(.6,0,.2,1) both; }
+  @keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+  .done { animation: rise .5s ease both; }
+  @keyframes rise { from { transform: translateY(8px); opacity: .3; } to { transform: none; opacity: 1; } }
+}
+@media (max-width: 420px) {
+  .row { flex-direction: column; border-radius: 24px; }
+  .row input { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="grip" aria-hidden="true"></canvas>
+
+<div class="stage">
+  <div class="top">
+    <span class="label">Studio shoe · barre &amp; pilates</span>
+    <span class="label">London · spring 2027</span>
+  </div>
+
+  <main class="center">
+    <div class="card">
+      <h1>Grip<span class="ette">ette</span></h1>
+      <svg class="toe" viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M4 24 Q180 -14 356 24" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <p class="tag">Toes free. Everything else held.</p>
+      <p class="sub">An open-toe studio shoe with a full-grip sole, worn barefoot or over the socks your studio asks for. Leave your email and we'll tell you when you can try it.</p>
+
+      <form id="subscribe" novalidate>
+        <label class="label" for="email" style="position:absolute;left:-9999px">Email address</label>
+        <div class="row">
+          <input id="email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+          <button type="submit" id="go">Subscribe</button>
+        </div>
+        <p class="error" id="err" role="alert" hidden></p>
+        <p class="fine">Updates only: try-on dates, test results, launch day. Unsubscribe any time. <a href="privacy.html" style="color:inherit">Privacy</a></p>
+      </form>
+    </div>
+  </main>
+
+  <div class="bottom">
+    <span class="label">© 2026 Gripette</span>
+    <a class="label" href="privacy.html" style="text-decoration:none">Privacy</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById("grip");
+  var ctx = canvas.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dots = [], W = 0, H = 0, dpr = 1, gap = 26;
+  var pointer = { x: -9999, y: -9999, active: false };
+  var waves = []; // ripples sent out on subscribe
+  var rgb = "160,68,47";
+
+  function readColor() {
+    rgb = getComputedStyle(document.documentElement).getPropertyValue("--dot").trim() || rgb;
+  }
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gap = W < 500 ? 22 : 26;
+    dots = [];
+    var row = 0;
+    for (var y = gap / 2; y < H + gap; y += gap * 0.866, row++) {
+      for (var x = (row % 2 ? gap / 2 : 0); x < W + gap; x += gap) {
+        dots.push({ x: x, y: y, s: 0 });
+      }
+    }
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    var time = t / 1000;
+    waves = waves.filter(function (w) { return time - w.t < 2.4; });
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      // idle: a slow diagonal swell, like weight rolling across a sole
+      var target = reduce ? 0.25 : 0.18 + 0.14 * Math.sin(d.x * 0.012 + d.y * 0.008 - time * 1.1);
+      if (pointer.active) {
+        var dx = d.x - pointer.x, dy = d.y - pointer.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 170) target += (1 - dist / 170) * 0.95;
+      }
+      for (var k = 0; k < waves.length; k++) {
+        var w = waves[k], r = (time - w.t) * 700;
+        var dd = Math.abs(Math.hypot(d.x - w.x, d.y - w.y) - r);
+        if (dd < 60) target += (1 - dd / 60) * (1 - (time - w.t) / 2.4);
+      }
+      d.s += (target - d.s) * (reduce ? 1 : 0.12);
+      var s = Math.min(d.s, 1.2);
+      ctx.fillStyle = "rgba(" + rgb + "," + (0.10 + s * 0.55).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 1.6 + s * 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduce || waves.length || pointer.active) requestAnimationFrame(frame);
+    else running = false; // reduced motion: stay still once settled
+  }
+  var running = true;
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+
+  window.addEventListener("pointermove", function (e) { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; wake(); }, { passive: true });
+  window.addEventListener("pointerleave", function () { pointer.active = false; wake(); });
+  document.addEventListener("pointerout", function (e) { if (!e.relatedTarget) { pointer.active = false; wake(); } });
+  window.addEventListener("resize", function () { build(); wake(); });
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", function () { readColor(); wake(); });
+  new MutationObserver(function () { readColor(); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  readColor(); build(); requestAnimationFrame(frame);
+
+  // Sign-up. Paste the form URL from your email tool (Kit, Buttondown, Mailchimp, Formspree...)
+  // into SIGNUP_URL. While it is empty the form only shows the thank-you and stores nothing.
+  var SIGNUP_URL = "";
+  var form = document.getElementById("subscribe");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("email"), err = document.getElementById("err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
+      err.textContent = "Enter an email address like name@example.com.";
+      err.hidden = false; input.focus(); return;
+    }
+    if (SIGNUP_URL) {
+      fetch(SIGNUP_URL, { method: "POST", body: new FormData(form), mode: "no-cors" }).catch(function () {});
+    }
+    var b = document.getElementById("go").getBoundingClientRect();
+    waves.push({ x: b.left + b.width / 2, y: b.top + b.height / 2, t: performance.now() / 1000 });
+    wake();
+    var done = document.createElement("div");
+    done.className = "done"; done.setAttribute("role", "status");
+    done.innerHTML = "<strong>You're on the list.</strong><span>We'll write when try-ons open in London.</span>";
+    form.replaceWith(done);
+  });
+})();
+</script>
+</body>
+</html>
