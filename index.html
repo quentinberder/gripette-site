@@ -232,6 +232,12 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     if (KIT_FORM_ID) {
       var data = new FormData();
       data.append("email_address", input.value.trim());
+      // Which ad or link brought this sign-up. Ad links carry ?utm_source=...&utm_content=...
+      // Kit keeps the referrer on the subscriber, and fills the "source" custom field if it exists.
+      data.append("referrer", location.href);
+      var q = new URLSearchParams(location.search);
+      var src = [q.get("utm_source"), q.get("utm_campaign"), q.get("utm_content")].filter(Boolean).join(" / ");
+      data.append("fields[source]", src || "direct");
       fetch("https://app.kit.com/forms/" + KIT_FORM_ID + "/subscriptions", { method: "POST", body: data, mode: "no-cors" }).catch(function () {});
     }
     var b = document.getElementById("go").getBoundingClientRect();
